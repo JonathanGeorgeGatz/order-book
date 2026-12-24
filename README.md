@@ -1,12 +1,12 @@
 # The Order Book
 
-Free tool from the **Build It With AI** YouTube series (Episode 58).
+Free tool from Episode 58 on Jonathan Gatz's YouTube channel.
 
 **[Open the Order Book](https://jonathangeorgegatz.github.io/order-book/)**: a custom-order tracker for florists, home
 bakers and makers. Every order keeps a real due date, the price and deposits; the board reads past due, today, this week
 and later, with what's left to collect on each order and two totals on top (still to collect this week, already paid in).
 Overpayments are flagged instead of printed as minus signs, unreadable imported rows are set aside, and it installs to
-your home screen, works offline and saves everything on your device only. Built on the Build It With AI App Kit.
+your home screen, works offline and saves everything on your device only. Built with the same App Kit as the other free tools.
 
 **[Build it yourself](https://jonathangeorgegatz.github.io/order-book/build.html)**: the five prompts from the episode, in
 order, with what you should see after each one and the wrong turns to watch for.

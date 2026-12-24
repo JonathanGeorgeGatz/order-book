@@ -1,4 +1,4 @@
-/* The Order Book engine (Build It With AI, EP58). Pure functions: no page, no storage, no clock.
+/* The Order Book engine (Jonathan Gatz, Episode 58). Pure functions: no page, no storage, no clock.
    Money is whole cents. Dates are real calendar dates kept as "YYYY-MM-DD". */
 (function (root) {
   "use strict";
