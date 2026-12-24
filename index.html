@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Order Book · custom orders, deposits and pickup dates</title>
+<meta name="claude:search" content="A free mobile custom-order tracker for small shops like florists and home bakers. Each order keeps a real due date, the price, deposits and what is left to collect. The board reads past due, today, this week, later, with two totals on top: still to collect this week and already paid in. Overpayments are flagged, unreadable imported rows are set aside, it installs to the home screen and works offline. Dark plum app with peony-pink accents.">
+<meta name="description" content="Free custom order tracker for florists, bakers and makers: due dates that sort right, deposits and balances, what's left to collect this week, and a flag when someone paid too much. Works offline, saves on your phone.">
+<meta name="theme-color" content="#fbf4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#150b13" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Order Book"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="canonical" href="https://jonathangeorgegatz.github.io/order-book/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Build It With AI">
+<meta property="og:title" content="The Order Book: custom orders that keep their dates">
+<meta property="og:description" content="Due dates that sort right, deposits and balances, what's left to collect this week. Free, no sign-up, works offline.">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/order-book/">
+<meta property="og:image" content="https://jonathangeorgegatz.github.io/order-book/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Order Book: a free custom-order tracker from Build It With AI">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Order Book: custom orders that keep their dates">
+<meta name="twitter:description" content="Due dates that sort right, deposits and balances, what's left to collect this week. Free.">
+<meta name="twitter:image" content="https://jonathangeorgegatz.github.io/order-book/og.png">
+<!-- APP KIT v1: identity = plum tint + peony accent + order-ticket-with-bloom icon. EP58. -->
+<style>
+/* Build It With AI · App Kit v1 (12-20). Shared look for every rebuilt tool.
+   A tool sets only --acc / --acc-ink (+ optional --tint-a/--tint-b) on :root. Light + dark follow the device. */
+:root{color-scheme:light dark;
+ --acc:#ff7a59;--acc-ink:#2a0b18;--tint-a:#5a1630;--tint-b:#3d0e22;
+ --bg:#1f0811;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--field:rgba(0,0,0,.25);--line:rgba(255,255,255,.1);
+ --ink:#fff4f6;--mute:rgba(255,236,241,.62);--ok:#7ee2ae;--warn-bg:rgba(255,160,110,.12);--warn-ink:#ffd2bf;--paper:#fffaf4;--paper2:#ffece3;--paper-ink:#2a0b18;
+ --bar:rgba(25,6,13,.82);--shadow:0 10px 30px rgba(0,0,0,.28);--r:22px;
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+ --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,Roboto,system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root{
+ --bg:#fbf4f5;--card:#ffffff;--card2:rgba(42,11,24,.06);--field:rgba(42,11,24,.04);--line:rgba(42,11,24,.1);
+ --ink:#2a0b18;--mute:rgba(42,11,24,.58);--ok:#16a066;--warn-bg:#fff0e8;--warn-ink:#9a3b14;--bar:rgba(251,244,245,.86);--paper:#fff0ea;--paper2:#ffe2d4;--shadow:0 10px 30px rgba(90,22,48,.12);
+ --tint-a:#ffd9e2;--tint-b:#ffe9ee}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 60% at 85% -10%,var(--tint-a) 0%,transparent 60%),radial-gradient(90% 50% at -10% 10%,var(--tint-b) 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.45 var(--f);overflow-x:clip;letter-spacing:-.006em}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+/* header */
+.k-head .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:calc(env(safe-area-inset-top,0px) + 14px) 14px;flex-wrap:wrap}
+.k-back{display:inline-flex;align-items:center;gap:2px;font-weight:600;font-size:15px;color:var(--acc);text-decoration:none;min-height:32px}
+.k-title{margin:2px 0 0;font:800 clamp(34px,7vw,52px)/1.02 var(--fd);letter-spacing:-.035em}
+.k-pill{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--card2);font-weight:600;font-size:15px}
+.k-pill input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+/* segmented control */
+.k-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:14px;padding:4px;max-width:420px;margin-bottom:18px}
+.k-seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;background:var(--ink);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.k-seg button{position:relative;z-index:1;height:38px;font-weight:600;font-size:15px;color:var(--mute)}
+.k-seg button[aria-selected=true]{color:var(--bg)}
+/* layout */
+.k-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:800px){.k-grid{grid-template-columns:minmax(0,1fr)}}
+.k-col{display:grid;gap:16px}
+.k-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.k-card{box-shadow:none;backdrop-filter:blur(20px)}}
+.k-ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.k-ch h2{margin:0;font:700 19px/1.2 var(--fd);letter-spacing:-.02em}
+.k-hint{font-size:14px;color:var(--mute)}
+.k-banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:16px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+/* inputs */
+.k-money{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k-field{display:block;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.k-field>span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.k-field div{display:flex;align-items:baseline;gap:2px}
+.k-field b{font-weight:700;font-size:24px;color:var(--mute)}
+.k-field input{width:100%;border:0;background:none;font-weight:700;font-size:28px;letter-spacing:-.02em;padding:0;min-height:40px;outline:none}
+.k-field input::placeholder{color:var(--mute);opacity:.45}
+.k-field:focus-within{border-color:var(--acc)}
+.k-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.k-total strong{font:800 40px/1 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--field);padding:0 14px;font-size:16px;width:100%}
+.k-time{height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 10px;min-width:8.5em}
+/* rows */
+.k-rows{list-style:none;margin:0;padding:0}
+.k-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.k-row:first-child{border-top:0}
+.k-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:#2a0b18}
+.k-row.off .k-av{filter:grayscale(1) opacity(.55)}
+.k-row .nm{font-weight:600}.k-row.off .nm{color:var(--mute)}
+.k-sub{font-weight:500;font-size:13px;color:var(--mute);margin-left:4px}
+.k-link{font-size:14px;color:var(--acc);font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:30px;border-radius:8px}
+.k-quiet{font-size:14px;color:var(--mute);display:inline-flex;min-height:30px;align-items:center}
+.k-expand{grid-column:2/-1;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding-top:4px}
+.k-expand label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+/* controls */
+.k-sw{width:51px;height:31px;border-radius:999px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);position:relative;flex:none}
+.k-sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.k-sw[aria-checked=true]{background:var(--ok);box-shadow:none}
+.k-sw[aria-checked=true] i{transform:translateX(20px)}
+.k-chips{display:flex;gap:6px;flex-wrap:wrap}
+.k-chip{height:36px;padding:0 14px;border-radius:999px;background:var(--card2);font-size:14px;font-weight:600;color:var(--mute)}
+.k-chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.k-btn{height:48px;padding:0 20px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:16px}
+.k-btn:disabled{opacity:.4;cursor:default}
+.k-ghost{height:44px;padding:0 16px;border-radius:12px;background:var(--card2);font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.k-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card2)}
+.k-step{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);gap:10px}
+.k-step:first-child{border-top:0}
+.k-step .ctl{display:flex;align-items:center;background:var(--card2);border-radius:12px}
+.k-step .ctl button{width:44px;height:40px;font-size:22px;font-weight:600}
+.k-step .ctl span{min-width:3.2em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.k-add{display:grid;gap:10px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}
+.k-add .row{display:flex;gap:8px}
+/* states */
+.k-empty{text-align:center;padding:18px 6px 6px}.k-empty .big{font:700 20px/1.25 var(--fd);margin:0 0 4px}.k-empty p{margin:0 0 4px;color:var(--mute)}
+.k-place{border:1.5px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--mute)}
+.k-info{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.k-info.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.k-info svg{flex:none;margin-top:1px}
+/* paper slips */
+.k-slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.k-slip{background:var(--paper);color:var(--paper-ink);border-radius:14px 14px 4px 4px;padding:14px 14px 20px;box-shadow:0 10px 30px rgba(0,0,0,.18);
+ -webkit-mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x;mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x}
+@media (prefers-color-scheme:light){.k-slip{box-shadow:0 0 0 1px rgba(42,11,24,.08),0 10px 24px rgba(90,22,48,.12)}}
+.k-slip.alt{background:var(--paper2)}
+.k-slip .r{font-size:12px;font-weight:600;color:#9a5a6c}.k-slip .n{font-weight:700;margin-top:2px}
+.k-slip .a{font:800 30px/1.1 var(--fd);letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.k-slip small{display:block;color:#7a4a5a;font-size:13px}
+/* lists + tables */
+.k-list{list-style:none;margin:0;padding:0}.k-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.k-list li:first-child{border-top:0}
+.k-big{font:800 42px/1.05 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.k-table th,.k-table td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}.k-table th{font-size:13px;color:var(--mute);font-weight:500}.k-table .rt{text-align:right}
+.k-scroll{overflow-x:auto}
+/* action bar + toast */
+.k-main{padding-bottom:130px}
+.k-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.k-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.k-bar .st{font-size:14px;color:var(--mute)}.k-bar .st b{display:block;color:var(--ink);font-size:17px}.k-bar .st b.ok{color:var(--ok)}
+.k-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:92vw;font-weight:600;white-space:nowrap}
+.k-toast button{height:36px;padding:0 14px;border-radius:10px;background:var(--bg);color:var(--ink)}
+.k-foot{font-size:13px;color:var(--mute);margin-top:26px}
+@media(prefers-reduced-motion:no-preference){.k-seg .thumb{transition:transform .32s cubic-bezier(.2,.9,.25,1)}.k-sw i{transition:transform .25s cubic-bezier(.2,.9,.25,1)}.k-sw{transition:background .2s}.k-slip{animation:k-rise .35s cubic-bezier(.2,.9,.25,1) both}@keyframes k-rise{from{opacity:0;transform:translateY(8px)}}.k-toast{animation:k-rise .25s ease-out}}
+@media print{.k-bar,.k-toast,.k-seg,.k-back{display:none!important}body{background:#fff;color:#000}}
+
+:root{--acc:#ff7eb0;--acc-ink:#2a0716;--tint-a:#3a1430;--tint-b:#2a0f24;--bg:#150b13;--paper:#fff6fa;--paper2:#fff3e6}
+@media (prefers-color-scheme:light){:root{--ink:#2a1222;--mute:rgba(42,18,34,.62);--line:rgba(42,18,34,.11);--card2:rgba(42,18,34,.06);--field:rgba(42,18,34,.04);--bar:rgba(251,244,247,.9);--acc:#b8295f;--acc-ink:#fff;--tint-a:#f4d3e2;--tint-b:#f9e6ee;--bg:#fbf4f7;--paper:#fdf0f5;--paper2:#fff1e2}}
+.ob-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ob-kpi{background:var(--card2);border-radius:16px;padding:14px 16px}
+.ob-kpi b{display:block;font:800 clamp(24px,6vw,32px)/1.05 var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}
+.ob-kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.ob-grp{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:18px 2px 6px}
+.ob-grp.late{color:#ff8f7d}@media (prefers-color-scheme:light){.ob-grp.late{color:#c2412d}}
+.ob-row{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;color:inherit;font:inherit}
+.ob-row:first-of-type{border-top:0}
+.ob-date{text-align:center;border-radius:12px;background:var(--card2);padding:6px 0;line-height:1.1}
+.ob-date small{display:block;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.ob-date b{font-size:20px;font-variant-numeric:tabular-nums}
+.ob-date.late{background:rgba(255,120,100,.18)}
+.ob-who b{display:block;font-size:16px}.ob-who span{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}
+.ob-amt small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.ob-amt.full{color:var(--ok)}.ob-amt.over{color:#ffc860}@media (prefers-color-scheme:light){.ob-amt.over{color:#a8670a}}
+.ob-detail{padding:4px 2px 14px;border-top:0}
+.ob-math{font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;background:var(--card2);border-radius:12px;padding:10px 12px;margin:2px 0 10px}
+.ob-flag{font-size:14px;line-height:1.45;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,200,96,.14)}
+.ob-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ob-pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.ob-pay input,.ob-form input,.ob-form textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 12px;font-size:16px;width:100%;color:inherit;box-sizing:border-box}
+.ob-form label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+.ob-form textarea{height:140px;padding:10px 12px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.ob-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-err{color:#ff8f7d;font-size:14px;margin:8px 0 0;min-height:1.2em}@media (prefers-color-scheme:light){.ob-err{color:#c2412d}}
+.ob-aside li{font-size:14px;line-height:1.45;padding:4px 0}
+</style>
+</head>
+<body>
+<header class="k-head"><div class="wrap">
+ <div><a class="k-back" href="https://jonathangeorgegatz.github.io/tools/"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Free tools</a><h1 class="k-title">Order Book</h1></div>
+ <span class="k-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dlab">Today</span></span>
+</div></header>
+<main class="wrap k-main">
+ <div class="k-seg" role="tablist" aria-label="Views" id="seg"><span class="thumb"></span>
+  <button role="tab" data-view="board" aria-selected="true">Board</button><button role="tab" data-view="add" aria-selected="false">New order</button><button role="tab" data-view="setup" aria-selected="false">Setup</button></div>
+ <div class="k-banner" id="sample" hidden><span>You're looking at a <b>sample flower shop</b>, the week of Monday, April 6. Try it, then start fresh.</span><button class="k-ghost" id="mine">Use my shop</button></div>
+
+ <section id="v-board"><div class="k-grid">
+  <div class="k-col">
+   <div class="k-card" id="totals"><div class="ob-kpis">
+    <div class="ob-kpi"><span>Still to collect this week</span><b id="kcollect">$0.00</b></div>
+    <div class="ob-kpi"><span>Already paid in</span><b id="kpaid">$0.00</b></div></div>
+    <p class="k-hint" style="margin:10px 2px 0">"Paid in" is deposits on orders that haven't gone out yet: money in the till for flowers that are still a promise.</p></div>
+   <div class="k-card" id="notices" hidden></div>
+  </div>
+  <div class="k-col"><div class="k-card" id="boardcard"><div class="k-ch"><h2>Next up</h2><span class="k-hint" id="nopen"></span></div><div id="board"></div></div></div>
+ </div></section>
+
+ <section id="v-add" hidden><div class="k-grid">
+  <div class="k-card"><div class="k-ch"><h2 id="formttl">New order</h2></div>
+   <form class="ob-form" id="form" autocomplete="off">
+    <label for="fcust">Customer</label><input id="fcust" placeholder="Harper">
+    <label for="fitem">What they ordered</label><input id="fitem" placeholder="Bridal bouquet + six table pieces">
+    <label for="fdue">Due date</label><input id="fdue" type="date">
+    <div class="ob-two"><div><label for="fprice">Price</label><input id="fprice" inputmode="decimal" placeholder="$0.00"></div><div><label for="fdep">Deposit paid</label><input id="fdep" inputmode="decimal" placeholder="$0.00"></div></div>
+    <label for="fnote">Note (optional)</label><input id="fnote" placeholder="Deliver to the chapel by 9:00 am">
+    <p class="ob-err" id="ferr"></p>
+    <div class="ob-acts"><button class="k-btn" id="fsave">Save order</button><button type="button" class="k-ghost" id="fcancel" hidden>Cancel edit</button></div>
+   </form></div>
+ </div></section>
+
+ <section id="v-setup" hidden><div class="k-grid">
+  <div class="k-col">
+   <div class="k-card"><div class="k-ch"><h2>Bring in a list</h2></div>
+    <p class="k-hint" style="margin:0 0 8px">Paste rows from a spreadsheet or notes: customer, item, due date, price, paid. Dates like 2026-04-11 or 4/11/2026. Any row it can't read is set aside and counted, never guessed.</p>
+    <form class="ob-form" id="imp"><textarea id="itext" placeholder="Harper, Wedding bouquet, 4/11/2026, 348, 100"></textarea><p class="ob-err" id="iout"></p><button class="k-btn">Add these orders</button></form></div>
+  </div>
+  <div class="k-col">
+   <div class="k-card" id="installcard"><div class="k-ch"><h2>Put it on your phone</h2></div><p class="k-hint" style="margin:0 0 12px" id="installtxt">Open it from your home screen like an app. It works with no signal.</p><button class="k-btn" id="install">Add to Home Screen</button></div>
+   <div class="k-card"><div class="k-ch"><h2>Your data</h2></div><p class="k-hint" style="margin:0 0 12px">Saved on this device only. Nothing you type is uploaded. Make a backup to move it to another phone.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="k-ghost" id="bk">Save a backup</button><label class="k-ghost" style="cursor:pointer">Restore<input type="file" id="rs" accept=".json,application/json" hidden></label><button class="k-ghost" id="erase">Erase everything</button></div><p class="k-hint" id="dataq" style="margin:10px 0 0"></p></div>
+  </div>
+ </div></section>
+ <p class="k-foot">Want to build this yourself? Every prompt is in the <a href="build.html">build-along pack</a>. Built on camera in <a href="https://www.youtube.com/@jonathangatz">Build It With AI, Episode 58</a>.</p>
+</main>
+<div class="k-bar" id="bar"><div class="wrap"><div class="st" id="status">—</div><button class="k-btn" id="newbtn">+ New order</button></div></div>
+<div class="k-toast" id="k-toast" hidden><span></span><button>Undo</button></div>
+<script>
+/* Build It With AI · App Kit v1 (12-20). Small helpers every rebuilt tool shares. No network, no dependencies. */
+window.Kit = (function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const today = () => iso(new Date());
+  const dobj = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (s, n) => { const d = dobj(s); d.setDate(d.getDate() + n); return iso(d); };
+  const nice = (s) => dobj(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const money = (c) => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // Saved workspace: one JSON blob per tool, in this browser only.
+  function store(key) {
+    return {
+      load() { try { const t = localStorage.getItem(key); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
+      save(v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } },
+      clear() { try { localStorage.removeItem(key); } catch (e) {} }
+    };
+  }
+
+  // Toast with optional Undo (expects #k-toast > span + button).
+  let tT = null, undoFn = null;
+  function toast(msg, onUndo) {
+    const t = $("k-toast"); if (!t) return;
+    t.querySelector("span").textContent = msg;
+    const b = t.querySelector("button"); b.hidden = !onUndo; undoFn = onUndo || null;
+    t.hidden = false; clearTimeout(tT); tT = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#k-toast button")) { const f = undoFn; undoFn = null; $("k-toast").hidden = true; if (f) f(); }
+  });
+
+  // Segmented control: <div class="k-seg"><span class="thumb"></span><button data-view="a">…</button>…</div>
+  function seg(el, onChange) {
+    const btns = [...el.querySelectorAll("button[data-view]")], th = el.querySelector(".thumb");
+    th.style.width = "calc((100% - 8px) / " + btns.length + ")";
+    const set = (v) => { btns.forEach((b, i) => { const on = b.dataset.view === v; b.setAttribute("aria-selected", on); if (on) th.style.transform = "translateX(" + i * 100 + "%)"; }); onChange(v); };
+    btns.forEach((b) => b.addEventListener("click", () => set(b.dataset.view)));
+    return set;
+  }
+
+  // Backup to a file / restore from it (moves your data to another phone or browser).
+  function backup(filename, data) {
+    const blob = new Blob([JSON.stringify({ kit: 1, saved: new Date().toISOString(), data }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function restore(file) {
+    return file.text().then((t) => { const j = JSON.parse(t); if (!j || j.kit !== 1 || !j.data) throw new Error("not a backup"); return j.data; });
+  }
+
+  // Install to the home screen.
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferred = null; const listeners = [];
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; listeners.forEach((f) => f()); });
+  function install() {
+    if (deferred) { deferred.prompt(); return deferred.userChoice.then((c) => { deferred = null; listeners.forEach((f) => f()); return c.outcome; }); }
+    return Promise.resolve(ios() ? "ios" : "manual");
+  }
+  const installState = () => standalone() ? "installed" : deferred ? "prompt" : ios() ? "ios" : "manual";
+  const onInstallChange = (f) => listeners.push(f);
+
+  // Offline: register the tool's own service worker (sw.js beside the page). Skipped on file:// and in sandboxes.
+  function offline() {
+    if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+
+  return { $, pad, iso, today, dobj, addDays, nice, money, esc, store, toast, seg, backup, restore, install, installState, onInstallChange, standalone, ios, offline };
+})();
+
+</script>
+<script>
+/* The Order Book engine (Build It With AI, EP58). Pure functions: no page, no storage, no clock.
+   Money is whole cents. Dates are real calendar dates kept as "YYYY-MM-DD". */
+(function (root) {
+  "use strict";
+  const pad = (n) => String(n).padStart(2, "0");
+
+  // A date is real only if it survives a round trip: 2026-02-30 would roll into March, so it is refused.
+  function parseDate(s) {
+    if (typeof s !== "string") return null;
+    s = s.trim();
+    let y, m, d, k;
+    if ((k = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) { y = +k[1]; m = +k[2]; d = +k[3]; }
+    else if ((k = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) { m = +k[1]; d = +k[2]; y = +k[3]; }
+    else return null;
+    const t = new Date(Date.UTC(y, m - 1, d));
+    if (t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return null;
+    return y + "-" + pad(m) + "-" + pad(d);
+  }
+  const dayNum = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
+  const addDays = (iso, n) => { const t = new Date((dayNum(iso) + n) * 86400000); return t.getUTCFullYear() + "-" + pad(t.getUTCMonth() + 1) + "-" + pad(t.getUTCDate()); };
+  const weekday = (iso) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(dayNum(iso) * 86400000).getUTCDay()];
+
+  // "$1,234.50" / "95" / "72.5" -> cents. Anything finer than a cent (12.345) or not a number is refused.
+  function parseMoney(v) {
+    if (typeof v === "number") v = String(v);
+    if (typeof v !== "string") return null;
+    const s = v.trim().replace(/^\$/, "").replace(/,/g, "");
+    const k = /^(\d+)(?:\.(\d{1,2}))?$/.exec(s);
+    if (!k) return null;
+    return Number(k[1]) * 100 + Number((k[2] || "").padEnd(2, "0"));
+  }
+  const money = (c) => "$" + (Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  const paid = (o) => (o.payments || []).reduce((a, p) => a + p.cents, 0);
+  // What's left on one order. Never negative: money past the price is "paid over".
+  function balance(o) {
+    const p = paid(o), left = o.price - p;
+    return { price: o.price, paid: p, due: Math.max(0, left), over: Math.max(0, -left) };
+  }
+  // Two payments of the same amount on the same day look like a double charge or a double entry.
+  function twice(o) {
+    const seen = new Set();
+    for (const p of o.payments || []) { const k = p.cents + "@" + (p.date || ""); if (seen.has(k)) return true; seen.add(k); }
+    return false;
+  }
+
+  // The board: past due first, then today, this week (the next six days), later. Sorted by the real date.
+  function board(orders, today) {
+    const weekEnd = addDays(today, 6);
+    const open = orders.filter((o) => o.status === "open");
+    const byDate = (a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : (a.seq || 0) - (b.seq || 0));
+    const g = { pastDue: [], today: [], week: [], later: [] };
+    for (const o of open.slice().sort(byDate)) {
+      if (o.due < today) g.pastDue.push(o);
+      else if (o.due === today) g.today.push(o);
+      else if (o.due <= weekEnd) g.week.push(o);
+      else g.later.push(o);
+    }
+    let toCollect = 0, paidIn = 0, over = [];
+    for (const o of open) {
+      const b = balance(o);
+      paidIn += b.paid;
+      if (o.due <= weekEnd) toCollect += b.due;
+      if (b.over > 0) over.push(o);
+    }
+    const refunds = orders.filter((o) => o.status === "cancelled" && paid(o) > 0);
+    return { groups: g, order: [...g.pastDue, ...g.today, ...g.week, ...g.later], toCollectThisWeek: toCollect, paidIn, paidOver: over, cancelledHoldingMoney: refunds };
+  }
+
+  // One sentence of arithmetic for an order.
+  function mathLine(o) {
+    const b = balance(o), d = (c) => (c / 100).toFixed(2);
+    if (b.over > 0) return `${d(b.price)} − ${d(b.paid)} paid = paid over by ${d(b.over)}`;
+    if (b.due === 0) return `${d(b.price)} − ${d(b.paid)} paid = paid in full`;
+    return `${d(b.price)} − ${d(b.paid)} paid = ${d(b.due)} due ${weekday(o.due)}`;
+  }
+
+  // Split one pasted line: tabs (from a spreadsheet) or commas, with "quoted, values" kept whole.
+  function cells(line) {
+    if (line.includes("\t")) return line.split("\t").map((x) => x.trim());
+    const out = []; let cur = "", q = false;
+    for (const ch of line) {
+      if (ch === '"') q = !q;
+      else if (ch === "," && !q) { out.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur.trim()); return out;
+  }
+  // Import a pasted list (customer, item, due, price, paid). A row that can't be read is set aside and counted, never guessed.
+  function parseRows(text) {
+    const orders = [], setAside = [];
+    const lines = String(text || "").split(/\r?\n/);
+    lines.forEach((line, i) => {
+      if (!line.trim()) return;
+      const f = cells(line);
+      if (i === 0 && /customer/i.test(f[0] || "")) return;
+      const row = i + 1;
+      if (f.length < 4) { setAside.push({ row, line, reason: "not enough columns" }); return; }
+      const [customer, item, dueRaw, priceRaw, paidRaw] = f;
+      const due = parseDate(dueRaw), price = parseMoney(priceRaw), pd = paidRaw === undefined || paidRaw === "" ? 0 : parseMoney(paidRaw);
+      if (!customer) { setAside.push({ row, line, reason: "no customer" }); return; }
+      if (!due) { setAside.push({ row, line, reason: `"${dueRaw}" isn't a real date` }); return; }
+      if (price === null) { setAside.push({ row, line, reason: `price "${priceRaw}" isn't an amount` }); return; }
+      if (pd === null) { setAside.push({ row, line, reason: `paid "${paidRaw}" isn't an amount` }); return; }
+      orders.push({ customer, item: item || "", due, price, payments: pd ? [{ cents: pd, date: null }] : [], status: "open" });
+    });
+    return { orders, setAside };
+  }
+
+  const api = { parseDate, parseMoney, money, addDays, weekday, paid, balance, twice, board, mathLine, parseRows };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.OrderEngine = api;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script>
+{
+const K=window.Kit,E=window.OrderEngine,$=K.$,esc=K.esc,money=E.money;
+const DB=K.store('orderbook.v1');
+const SAMPLE={"today":"2026-04-06","orders":[{"seq":1,"customer":"Pell","item":"Birthday bouquet","due":"2026-04-07","price":6500,"payments":[],"status":"open"},{"seq":2,"customer":"Okafor","item":"Anniversary roses","due":"2026-04-07","price":8500,"payments":[{"cents":2000,"date":"2026-03-30"}],"status":"open"},{"seq":3,"customer":"Garrity","item":"Retirement lunch arrangement","due":"2026-04-08","price":9500,"payments":[{"cents":25000,"date":"2026-04-01"}],"status":"open","note":"Deposit keyed in as $250 for a $95 order. Check before pickup."},{"seq":4,"customer":"Dunmore","item":"Funeral standing spray","due":"2026-04-09","price":15250,"payments":[{"cents":15250,"date":"2026-04-04"}],"status":"open","note":"Deliver to the chapel by 9:00 am."},{"seq":5,"customer":"Lindqvist","item":"Baby shower centerpieces","due":"2026-04-10","price":12000,"payments":[{"cents":7250,"date":"2026-03-28"}],"status":"open"},{"seq":6,"customer":"Harper","item":"Wedding: bridal bouquet + six table pieces","due":"2026-04-11","price":34800,"payments":[{"cents":10000,"date":"2026-03-14"}],"status":"open"},{"seq":7,"customer":"Keller","item":"Homecoming corsages (4)","due":"2026-10-02","price":8800,"payments":[{"cents":4000,"date":"2026-04-06"}],"status":"open"}]};
+let S,view='board',open=null,editing=null,armed=0;
+const fresh=()=>({orders:[],seq:0,sample:false,setAside:[]});
+function seed(){S=fresh();S.sample=true;S.today=SAMPLE.today;S.orders=JSON.parse(JSON.stringify(SAMPLE.orders));S.seq=S.orders.length;S.orders.forEach(o=>o.id='s'+o.seq);}
+const save=()=>DB.save(S);
+const snap=()=>{const u=JSON.stringify(S);return()=>{S=JSON.parse(u);save();render()}};
+const today=()=>S.sample?S.today:K.today();
+const short=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+const dow=iso=>short(iso).toLocaleDateString('en-US',{weekday:'short'});
+const mon=iso=>short(iso).toLocaleDateString('en-US',{month:'short'});
+const nice=iso=>short(iso).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const byId=id=>S.orders.find(o=>o.id===id);
+
+function amtCell(o){const b=E.balance(o);
+ if(b.over>0)return `<span class="ob-amt over">Paid over<small>by ${money(b.over)}</small></span>`;
+ if(b.due===0)return `<span class="ob-amt full">Paid in full<small>${money(b.price)}</small></span>`;
+ return `<span class="ob-amt">${money(b.due)}<small>left to collect</small></span>`}
+function detail(o){const b=E.balance(o),t=today();let h=`<div class="ob-detail" id="d-${o.id}"><div class="ob-math">${esc(E.mathLine(o))}${o.due<t?' <b>(past due)</b>':''}</div>`;
+ if(b.over>0)h+=`<div class="ob-flag"><b>Paid over by ${money(b.over)}.</b> Either the book is wrong or ${esc(o.customer)} is owed ${money(b.over)}. Check before pickup.</div>`;
+ if(E.twice(o))h+=`<div class="ob-flag"><b>Two payments of the same amount on the same day.</b> A double charge or a double entry? Check it.</div>`;
+ if(o.note)h+=`<p class="k-hint" style="margin:0 0 10px">${esc(o.note)}</p>`;
+ if((o.payments||[]).length)h+=`<p class="k-hint" style="margin:0 0 10px">Paid: ${o.payments.map(p=>money(p.cents)+(p.date?' on '+nice(p.date):'')).join(' · ')}</p>`;
+ h+=`<div class="ob-acts"><button class="k-btn" data-done="${o.id}">${b.due>0?'Collected '+money(b.due)+' · picked up':'Picked up'}</button><button class="k-ghost" data-edit="${o.id}">Edit</button><button class="k-ghost" data-cancel="${o.id}">Cancel order</button></div>
+ <form class="ob-pay" data-pay="${o.id}"><input inputmode="decimal" placeholder="Add a payment, $0.00" aria-label="Payment amount"><button class="k-ghost">Add payment</button></form></div>`;return h}
+function row(o,late){const d=o.due;return `<button class="ob-row" data-open="${o.id}" aria-expanded="${open===o.id}"><span class="ob-date${late?' late':''}"><small>${dow(d)}</small><b>${short(d).getDate()}</b><small>${mon(d)}</small></span><span class="ob-who"><b>${esc(o.customer)}</b><span>${esc(o.item||'')}</span></span>${amtCell(o)}</button>${open===o.id?detail(o):''}`}
+
+function renderBoard(){
+ const t=today(),B=E.board(S.orders,t);
+ $('kcollect').textContent=money(B.toCollectThisWeek);$('kpaid').textContent=money(B.paidIn);
+ const G=[['pastDue','Past due',true],['today','Today'],['week','This week'],['later','Later']];
+ let h='';for(const [k,lab,late] of G){const L=B.groups[k];if(!L.length)continue;const sum=L.reduce((a,o)=>a+E.balance(o).due,0);
+  h+=`<div class="ob-grp${late?' late':''}"><span>${lab}</span><span>${sum?money(sum)+' to collect':''}</span></div>`+L.map(o=>row(o,late)).join('')}
+ $('board').innerHTML=h||`<div class="k-empty"><p>No open orders.</p><button class="k-btn" data-go="add">Add your first order</button></div>`;
+ $('nopen').textContent=B.order.length?B.order.length+' open':'';
+ let n='';
+ if(B.groups.pastDue.length)n+=`<div class="ob-flag" style="background:rgba(255,120,100,.16)"><b>${B.groups.pastDue.length} past due.</b> ${B.groups.pastDue.map(o=>esc(o.customer)).join(', ')}: still on top until you mark ${B.groups.pastDue.length>1?'them':'it'} picked up or cancelled.</div>`;
+ if(B.paidOver.length)n+=`<div class="ob-flag"><b>${B.paidOver.length} paid over.</b> ${B.paidOver.map(o=>esc(o.customer)+' by '+money(E.balance(o).over)).join(', ')}. Check the book before it becomes an argument.</div>`;
+ if(B.cancelledHoldingMoney.length)n+=`<div class="ob-flag"><b>Cancelled, still holding money:</b> ${B.cancelledHoldingMoney.map(o=>esc(o.customer)+' '+money(E.paid(o))).join(', ')}. Refund or keep, but decide.</div>`;
+ if(S.setAside.length)n+=`<div class="ob-flag"><b>${S.setAside.length} row${S.setAside.length>1?'s':''} set aside</b> from your last import (not guessed at):<ul class="ob-aside" style="margin:6px 0 0;padding-left:18px">${S.setAside.map(r=>`<li>Row ${r.row}: ${esc(r.reason)}</li>`).join('')}</ul><button class="k-link" data-clearaside="1" style="margin-top:6px">Clear this list</button></div>`;
+ $('notices').innerHTML=n;$('notices').hidden=!n;
+ const next=B.order[0];$('status').innerHTML=next?`Next: ${esc(next.customer)}<b>${nice(next.due)}</b>`:'No open orders<b>—</b>';
+}
+function render(){
+ $('sample').hidden=!S.sample;$('dlab').textContent=S.sample?nice(today()):'Today';
+ $('v-board').hidden=view!=='board';$('v-add').hidden=view!=='add';$('v-setup').hidden=view!=='setup';
+ renderBoard();
+ const st=K.installState();$('install').hidden=st==='installed';
+ $('installtxt').textContent=st==='installed'?'Installed. Open it from your home screen.':st==='ios'?'On iPhone: tap Share, then "Add to Home Screen". It works with no signal.':'Open it from your home screen like an app. It works with no signal.';
+}
+const setView=K.seg($('seg'),v=>{view=v;render()});
+
+function fillForm(o){editing=o?o.id:null;$('formttl').textContent=o?'Edit order':'New order';$('fcancel').hidden=!o;
+ $('fcust').value=o?o.customer:'';$('fitem').value=o?o.item:'';$('fdue').value=o?o.due:'';$('fprice').value=o?(o.price/100).toFixed(2):'';
+ $('fdep').value=o&&o.payments.length?(o.payments[0].cents/100).toFixed(2):'';$('fnote').value=o?o.note||'':'';$('ferr').textContent=''}
+$('form').addEventListener('submit',e=>{e.preventDefault();
+ const c=$('fcust').value.trim(),due=E.parseDate($('fdue').value),price=E.parseMoney($('fprice').value),dep=$('fdep').value.trim()?E.parseMoney($('fdep').value):0;
+ const err=!c?'Who is it for?':!due?'Pick the due date from the calendar.':price===null?'Price should be an amount, like 348 or 72.50.':dep===null?'Deposit should be an amount, like 100.':'';
+ if(err){$('ferr').textContent=err;return}
+ const u=snap();
+ if(editing){const o=byId(editing);Object.assign(o,{customer:c,item:$('fitem').value.trim(),due,price,note:$('fnote').value.trim()});
+  if(o.payments.length)o.payments[0].cents=dep;else if(dep)o.payments.push({cents:dep,date:today()});
+  if(o.payments.length&&!o.payments[0].cents)o.payments.shift()}
+ else{S.seq++;S.orders.push({id:'o'+S.seq+'-'+Date.now().toString(36),seq:S.seq,customer:c,item:$('fitem').value.trim(),due,price,payments:dep?[{cents:dep,date:today()}]:[],status:'open',note:$('fnote').value.trim()})}
+ save();K.toast(editing?'Order updated':'Order saved for '+nice(due),u);fillForm(null);setView('board')});
+$('fcancel').addEventListener('click',()=>{fillForm(null);setView('board')});
+$('newbtn').addEventListener('click',()=>{fillForm(null);setView('add');$('fcust').focus()});
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-done],[data-edit],[data-cancel],[data-go],[data-clearaside]');if(!t)return;
+ if(t.dataset.open){open=open===t.dataset.open?null:t.dataset.open;renderBoard();return}
+ if(t.dataset.go){fillForm(null);setView(t.dataset.go);return}
+ if(t.dataset.clearaside){const u=snap();S.setAside=[];save();renderBoard();K.toast('List cleared',u);return}
+ const o=byId(t.dataset.done||t.dataset.edit||t.dataset.cancel);if(!o)return;
+ if(t.dataset.edit){fillForm(o);setView('add');return}
+ const u=snap();
+ if(t.dataset.done){const b=E.balance(o);if(b.due>0)o.payments.push({cents:b.due,date:today()});o.status='done';open=null;save();renderBoard();K.toast(o.customer+' picked up',u)}
+ if(t.dataset.cancel){o.status='cancelled';open=null;save();renderBoard();K.toast(o.customer+' cancelled'+(E.paid(o)?' (still holding '+money(E.paid(o))+')':''),u)}});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-pay]');if(!f)return;e.preventDefault();
+ const o=byId(f.dataset.pay),c=E.parseMoney(f.querySelector('input').value);if(!o||!c){f.querySelector('input').value='';f.querySelector('input').placeholder='An amount, like 50 or 72.50';return}
+ const u=snap();o.payments.push({cents:c,date:today()});save();renderBoard();K.toast('Payment of '+money(c)+' added',u)});
+
+$('imp').addEventListener('submit',e=>{e.preventDefault();const r=E.parseRows($('itext').value);
+ if(!r.orders.length&&!r.setAside.length){$('iout').textContent='Paste at least one row.';return}
+ const u=snap();r.orders.forEach(o=>{S.seq++;o.seq=S.seq;o.id='o'+S.seq+'-'+Date.now().toString(36);S.orders.push(o)});S.setAside=r.setAside;save();
+ $('iout').textContent=r.orders.length+' added'+(r.setAside.length?', '+r.setAside.length+' set aside (see the board)':'')+'.';$('itext').value='';render();K.toast(r.orders.length+' orders added',u)});
+$('mine').addEventListener('click',()=>{const u=snap();S=fresh();save();open=null;render();K.toast('Sample cleared. Add your first order.',u)});
+$('bk').addEventListener('click',()=>K.backup('order-book-'+K.today()+'.json',S));
+$('rs').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;K.restore(f).then(d=>{if(!Array.isArray(d.orders))throw 0;const u=snap();S=Object.assign(fresh(),d);save();render();$('dataq').textContent='Restored '+S.orders.length+' orders.';K.toast('Backup restored',u)}).catch(()=>{$('dataq').textContent="That file isn't an Order Book backup."});e.target.value=''});
+$('erase').addEventListener('click',()=>{armed++;
+ if(armed===1){$('erase').textContent='Tap again to erase';$('dataq').textContent='This removes every order on this device. Tap again to confirm.';setTimeout(()=>{if(armed===1){armed=0;$('erase').textContent='Erase everything';$('dataq').textContent=''}},5000);return}
+ if(armed===2){$('erase').textContent='Yes, erase all orders';$('dataq').textContent='Last check: this cannot be undone unless you saved a backup.';return}
+ armed=0;DB.clear();S=fresh();save();$('erase').textContent='Erase everything';$('dataq').textContent='Erased.';render()});
+$('install').addEventListener('click',()=>K.install().then(()=>render()));K.onInstallChange(render);
+
+S=DB.load();if(!S||!Array.isArray(S.orders))seed();
+render();K.offline();
+window.OB={state:()=>S,render,setView,open:id=>{open=id;renderBoard()}};
+}
+
+</script>
+<script data-goatcounter="https://classagatz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

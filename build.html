@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build the Order Book yourself · every prompt, in order</title>
+<meta name="claude:search" content="A build-along guide with five copyable AI prompts that build a custom order tracker app (due dates, deposits, balances), each with a checkpoint of what you should see and the common wrong turn. Plum step cards with copy buttons.">
+<meta name="description" content="Build-along pack for Build It With AI, Episode 58: the five prompts that build the Order Book custom order tracker, what you should see after each, and the wrong turns to watch for.">
+<link rel="icon" href="icon-192.png" type="image/png"><link rel="canonical" href="https://jonathangeorgegatz.github.io/order-book/build.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Build It With AI"><meta property="og:title" content="Build the Order Book yourself: every prompt, in order">
+<meta property="og:description" content="Five prompts, what you should see after each, and the wrong turns. Episode 58 of Build It With AI.">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/order-book/build.html"><meta property="og:image" content="https://jonathangeorgegatz.github.io/order-book/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Order Book build-along pack">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Build the Order Book yourself"><meta name="twitter:description" content="Five prompts, in order, with checkpoints."><meta name="twitter:image" content="https://jonathangeorgegatz.github.io/order-book/og.png">
+<style>/* Build It With AI · App Kit v1 (12-20). Shared look for every rebuilt tool.
+   A tool sets only --acc / --acc-ink (+ optional --tint-a/--tint-b) on :root. Light + dark follow the device. */
+:root{color-scheme:light dark;
+ --acc:#ff7a59;--acc-ink:#2a0b18;--tint-a:#5a1630;--tint-b:#3d0e22;
+ --bg:#1f0811;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--field:rgba(0,0,0,.25);--line:rgba(255,255,255,.1);
+ --ink:#fff4f6;--mute:rgba(255,236,241,.62);--ok:#7ee2ae;--warn-bg:rgba(255,160,110,.12);--warn-ink:#ffd2bf;--paper:#fffaf4;--paper2:#ffece3;--paper-ink:#2a0b18;
+ --bar:rgba(25,6,13,.82);--shadow:0 10px 30px rgba(0,0,0,.28);--r:22px;
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+ --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,Roboto,system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root{
+ --bg:#fbf4f5;--card:#ffffff;--card2:rgba(42,11,24,.06);--field:rgba(42,11,24,.04);--line:rgba(42,11,24,.1);
+ --ink:#2a0b18;--mute:rgba(42,11,24,.58);--ok:#16a066;--warn-bg:#fff0e8;--warn-ink:#9a3b14;--bar:rgba(251,244,245,.86);--paper:#fff0ea;--paper2:#ffe2d4;--shadow:0 10px 30px rgba(90,22,48,.12);
+ --tint-a:#ffd9e2;--tint-b:#ffe9ee}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 60% at 85% -10%,var(--tint-a) 0%,transparent 60%),radial-gradient(90% 50% at -10% 10%,var(--tint-b) 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.45 var(--f);overflow-x:clip;letter-spacing:-.006em}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+/* header */
+.k-head .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:calc(env(safe-area-inset-top,0px) + 14px) 14px;flex-wrap:wrap}
+.k-back{display:inline-flex;align-items:center;gap:2px;font-weight:600;font-size:15px;color:var(--acc);text-decoration:none;min-height:32px}
+.k-title{margin:2px 0 0;font:800 clamp(34px,7vw,52px)/1.02 var(--fd);letter-spacing:-.035em}
+.k-pill{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--card2);font-weight:600;font-size:15px}
+.k-pill input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+/* segmented control */
+.k-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:14px;padding:4px;max-width:420px;margin-bottom:18px}
+.k-seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;background:var(--ink);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.k-seg button{position:relative;z-index:1;height:38px;font-weight:600;font-size:15px;color:var(--mute)}
+.k-seg button[aria-selected=true]{color:var(--bg)}
+/* layout */
+.k-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:800px){.k-grid{grid-template-columns:minmax(0,1fr)}}
+.k-col{display:grid;gap:16px}
+.k-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.k-card{box-shadow:none;backdrop-filter:blur(20px)}}
+.k-ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.k-ch h2{margin:0;font:700 19px/1.2 var(--fd);letter-spacing:-.02em}
+.k-hint{font-size:14px;color:var(--mute)}
+.k-banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:16px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+/* inputs */
+.k-money{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k-field{display:block;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.k-field>span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.k-field div{display:flex;align-items:baseline;gap:2px}
+.k-field b{font-weight:700;font-size:24px;color:var(--mute)}
+.k-field input{width:100%;border:0;background:none;font-weight:700;font-size:28px;letter-spacing:-.02em;padding:0;min-height:40px;outline:none}
+.k-field input::placeholder{color:var(--mute);opacity:.45}
+.k-field:focus-within{border-color:var(--acc)}
+.k-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.k-total strong{font:800 40px/1 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--field);padding:0 14px;font-size:16px;width:100%}
+.k-time{height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 10px;min-width:8.5em}
+/* rows */
+.k-rows{list-style:none;margin:0;padding:0}
+.k-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.k-row:first-child{border-top:0}
+.k-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:#2a0b18}
+.k-row.off .k-av{filter:grayscale(1) opacity(.55)}
+.k-row .nm{font-weight:600}.k-row.off .nm{color:var(--mute)}
+.k-sub{font-weight:500;font-size:13px;color:var(--mute);margin-left:4px}
+.k-link{font-size:14px;color:var(--acc);font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:30px;border-radius:8px}
+.k-quiet{font-size:14px;color:var(--mute);display:inline-flex;min-height:30px;align-items:center}
+.k-expand{grid-column:2/-1;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding-top:4px}
+.k-expand label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+/* controls */
+.k-sw{width:51px;height:31px;border-radius:999px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);position:relative;flex:none}
+.k-sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.k-sw[aria-checked=true]{background:var(--ok);box-shadow:none}
+.k-sw[aria-checked=true] i{transform:translateX(20px)}
+.k-chips{display:flex;gap:6px;flex-wrap:wrap}
+.k-chip{height:36px;padding:0 14px;border-radius:999px;background:var(--card2);font-size:14px;font-weight:600;color:var(--mute)}
+.k-chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.k-btn{height:48px;padding:0 20px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:16px}
+.k-btn:disabled{opacity:.4;cursor:default}
+.k-ghost{height:44px;padding:0 16px;border-radius:12px;background:var(--card2);font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.k-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card2)}
+.k-step{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);gap:10px}
+.k-step:first-child{border-top:0}
+.k-step .ctl{display:flex;align-items:center;background:var(--card2);border-radius:12px}
+.k-step .ctl button{width:44px;height:40px;font-size:22px;font-weight:600}
+.k-step .ctl span{min-width:3.2em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.k-add{display:grid;gap:10px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}
+.k-add .row{display:flex;gap:8px}
+/* states */
+.k-empty{text-align:center;padding:18px 6px 6px}.k-empty .big{font:700 20px/1.25 var(--fd);margin:0 0 4px}.k-empty p{margin:0 0 4px;color:var(--mute)}
+.k-place{border:1.5px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--mute)}
+.k-info{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.k-info.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.k-info svg{flex:none;margin-top:1px}
+/* paper slips */
+.k-slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.k-slip{background:var(--paper);color:var(--paper-ink);border-radius:14px 14px 4px 4px;padding:14px 14px 20px;box-shadow:0 10px 30px rgba(0,0,0,.18);
+ -webkit-mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x;mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x}
+@media (prefers-color-scheme:light){.k-slip{box-shadow:0 0 0 1px rgba(42,11,24,.08),0 10px 24px rgba(90,22,48,.12)}}
+.k-slip.alt{background:var(--paper2)}
+.k-slip .r{font-size:12px;font-weight:600;color:#9a5a6c}.k-slip .n{font-weight:700;margin-top:2px}
+.k-slip .a{font:800 30px/1.1 var(--fd);letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.k-slip small{display:block;color:#7a4a5a;font-size:13px}
+/* lists + tables */
+.k-list{list-style:none;margin:0;padding:0}.k-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.k-list li:first-child{border-top:0}
+.k-big{font:800 42px/1.05 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.k-table th,.k-table td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}.k-table th{font-size:13px;color:var(--mute);font-weight:500}.k-table .rt{text-align:right}
+.k-scroll{overflow-x:auto}
+/* action bar + toast */
+.k-main{padding-bottom:130px}
+.k-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.k-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.k-bar .st{font-size:14px;color:var(--mute)}.k-bar .st b{display:block;color:var(--ink);font-size:17px}.k-bar .st b.ok{color:var(--ok)}
+.k-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:92vw;font-weight:600;white-space:nowrap}
+.k-toast button{height:36px;padding:0 14px;border-radius:10px;background:var(--bg);color:var(--ink)}
+.k-foot{font-size:13px;color:var(--mute);margin-top:26px}
+@media(prefers-reduced-motion:no-preference){.k-seg .thumb{transition:transform .32s cubic-bezier(.2,.9,.25,1)}.k-sw i{transition:transform .25s cubic-bezier(.2,.9,.25,1)}.k-sw{transition:background .2s}.k-slip{animation:k-rise .35s cubic-bezier(.2,.9,.25,1) both}@keyframes k-rise{from{opacity:0;transform:translateY(8px)}}.k-toast{animation:k-rise .25s ease-out}}
+@media print{.k-bar,.k-toast,.k-seg,.k-back{display:none!important}body{background:#fff;color:#000}}
+
+:root{--acc:#ff7eb0;--acc-ink:#2a0716;--tint-a:#3a1430;--tint-b:#2a0f24;--bg:#150b13}
+@media (prefers-color-scheme:light){:root{--ink:#2a1222;--mute:rgba(42,18,34,.62);--line:rgba(42,18,34,.11);--card2:rgba(42,18,34,.06);--field:rgba(42,18,34,.04);--acc:#b8295f;--acc-ink:#fff;--tint-a:#f4d3e2;--tint-b:#f9e6ee;--bg:#fbf4f7}}
+.bp{margin-bottom:16px;max-width:820px}
+.bp h2{display:flex;gap:12px;align-items:center}
+.no{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:var(--acc);color:var(--acc-ink);font-size:16px;flex:none}
+.why{color:var(--mute);margin:0 0 12px}
+.pr{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pr pre{white-space:pre-wrap;margin:0 0 12px;font:15px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.lede{font-size:18px;max-width:60ch;color:var(--mute);margin:6px 0 22px}
+</style>
+<body>
+<header class="k-head"><div class="wrap"><div><a class="k-back" href="./"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>The Order Book</a><h1 class="k-title">Build it yourself</h1></div></div></header>
+<main class="wrap" style="padding-bottom:60px">
+<p class="lede">Five prompts, in the order we used them in Episode 58. Paste each into your AI assistant (Claude, ChatGPT, Gemini, any of them), check what you get against the checkpoint, and fix the wrong turns the same way we did. Your answers will be worded differently; the numbers should match.</p>
+
+<article class="k-card bp" id="step-1">
+ <div class="k-ch"><h2><span class="no">1</span>One sentence, then look hard</h2></div>
+ <p class="why">A one-sentence prompt gets you something that looks finished, fast. Typing in your real week is how you find out what it got wrong.</p>
+ <div class="pr"><pre id="p1">Make me a page to keep track of custom orders: customer, item, due date, price, deposit, with a next-up list.</pre><button class="k-btn cp" data-copy="p1">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> A form for customer, item, due date, price and deposit, and a next-up list. Type in a real week, including one order months away. In ours, the October order jumped to the top, the Thursday funeral fell to the bottom, and one balance read $-155.00.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If the due date is a plain text box, the list is sorting text: 10/2 comes before 4/9 because a 1 is lower than a 4. Don&#x27;t fix it by hand. Name it in the next prompt.</span></div>
+</article>
+
+<article class="k-card bp" id="step-2">
+ <div class="k-ch"><h2><span class="no">2</span>Real dates, whole cents, no minus signs</h2></div>
+ <p class="why">Naming the exact failure gets an exact fix. Waving at it (&quot;the sorting is weird&quot;) gets a guess.</p>
+ <div class="pr"><pre id="p2">Store each due date as a real calendar date, picked from a calendar and kept as year, month, day, and sort the next-up list on that date, not on the text. Keep all money in whole cents so nothing drifts. Never show a balance with a minus sign: if someone has paid more than the price, say &quot;paid over&quot; and by how much, and tell me to check it.</pre><button class="k-btn cp" data-copy="p2">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> The week in date order: the 7th, 7th, 8th, 9th, 10th and 11th, with October 2 at the bottom. The $95 order with a $250 deposit now says paid over by $155.00 and asks you to check it.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If it still lets you type the date as free text, ask for a date picker. Free text is how 10/2 sneaks ahead of 4/9 again.</span></div>
+</article>
+
+<article class="k-card bp" id="step-3">
+ <div class="k-ch"><h2><span class="no">3</span>Built for the counter</h2></div>
+ <p class="why">At the counter one hand is busy. The screen should answer &quot;what&#x27;s next, and what do they still owe?&quot; without a single tap.</p>
+ <div class="pr"><pre id="p3">Lay it out for the counter: past-due orders first, then today, then the rest of this week, then later, and show what&#x27;s left to collect on every order. Put two totals on top: still to collect this week, and already paid in on orders that haven&#x27;t gone out yet. Tapping an order shows its math: price, minus what&#x27;s been paid, equals what&#x27;s due, and on what day. If a row can&#x27;t be read, set it aside and count it, never guess. An order that passes its date without being picked up moves to the top and stays there until I mark it.</pre><button class="k-btn cp" data-copy="p3">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> Past due on top, then today, this week and later. With the sample week: $425.50 still to collect this week and $635.00 already paid in. Tap the wedding: 348.00 − 100.00 paid = 248.00 due Saturday.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If &quot;already paid in&quot; counts cancelled or picked-up orders, it&#x27;s lying about what&#x27;s sitting in the till. It should count only orders that haven&#x27;t gone out yet.</span></div>
+</article>
+
+<article class="k-card bp" id="step-4">
+ <div class="k-ch"><h2><span class="no">4</span>Ask it to break its own work</h2></div>
+ <p class="why">Before real deposits ride on it, make the AI hunt for its own bugs. One failing test now beats one upset customer on a Saturday.</p>
+ <div class="pr"><pre id="p4">Pull all the money and date logic into one small engine, separate from the page. Then write tests that try to break it: a deposit bigger than the price, an order paid twice, a cancelled order, February 30th, half a cent, and the 9th sorting before the 11th. Run them and show me which ones fail.</pre><button class="k-btn cp" data-copy="p4">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> A separate engine file and a list of tests, all passing. Ours wrote 23; one failed on the first run because the engine accepted February 30th.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If a test fails, don&#x27;t let the AI change the test so it passes. Ask it to fix the code. For dates, the fix is a round trip: build the date, read it back, and refuse it if it changed.</span></div>
+</article>
+
+<article class="k-card bp" id="step-5">
+ <div class="k-ch"><h2><span class="no">5</span>Put it in your pocket</h2></div>
+ <p class="why">An order book you have to find on a laptop doesn&#x27;t get used at the counter. On the home screen, it does.</p>
+ <div class="pr"><pre id="p5">Make it installable to my phone&#x27;s home screen with its own icon, make it work with no signal, add a backup to a file and a restore, and an erase button that asks twice.</pre><button class="k-btn cp" data-copy="p5">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> An Add to Home Screen option, the app opening with no signal, and the backup, restore and erase buttons.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> Installing needs the file to be served from a website (a free GitHub Pages site works), not opened straight from your files.</span></div>
+</article>
+
+<div class="k-card bp"><div class="k-ch"><h2>The bugs, left in on purpose</h2></div><p class="why" style="margin:0 0 12px">Watch October jump the line on your own screen, then see the tests that catch it.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="k-ghost" href="draft1_FIRST_BUILD_NOT_THE_TOOL.html">The first draft (sorts dates as text)</a><a class="k-ghost" href="test.js">The 23 checks</a><a class="k-ghost" href="engine_v0_first_version.js">The engine that accepted February 30th</a></div></div>
+<div class="k-card bp"><div class="k-ch"><h2>The finished app</h2></div><p class="why" style="margin:0 0 12px">Compare your build with ours, or just use it.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="k-btn" style="display:inline-grid;place-items:center;text-decoration:none" href="./">Open the Order Book</a><a class="k-ghost" href="index.html" download="order-book.html">Download the file</a></div></div>
+<p class="k-foot">From <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a>, Episode 58 · <a href="https://jonathangeorgegatz.github.io/tools/">all the free tools</a> · the sample flower shop and its numbers are made up.</p>
+</main>
+<div class="k-toast" id="k-toast" hidden><span></span><button hidden>Undo</button></div>
+<script>
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
+try{await navigator.clipboard.writeText(t);b.textContent="Copied";}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected, press copy";}
+setTimeout(()=>b.textContent="Copy prompt",1800);});
+</script>
+<script data-goatcounter="https://classagatz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

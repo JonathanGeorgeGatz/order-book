@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custom Orders · DRAFT 1 (wrong on purpose, kept for the episode)</title>
+<!-- EP58 first draft, from the one-sentence prompt, kept runnable so you can see the bugs from the video.
+     BUG 1: the due date is typed as text ("4/9", "10/2") and the next-up list sorts that text, so "10/2" comes
+            before "4/9" and "4/11" before "4/9": October homecoming first, the Thursday funeral last.
+     BUG 2: balance = price − deposit printed as is, so a $95 order with a $250 deposit shows "$-155.00".
+     The real app is index.html in this folder. -->
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
+input{font-size:16px;padding:6px;margin:2px 0;width:100%;box-sizing:border-box}button{font-size:16px;padding:8px 14px;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:6px 4px;border-bottom:1px solid #333;text-align:left}td:last-child,th:last-child{text-align:right}
+.warn{background:#5a1d14;padding:10px;border-radius:8px}</style></head><body>
+<p class="warn">Draft 1 from Build It With AI, Episode 58. This build is wrong on purpose (see the comment at the top of the file). Use the real app: <a href="./" style="color:#f9a">the Order Book</a>.</p>
+<h1>Custom Orders</h1>
+<form id="f">
+<input id="customer" placeholder="Customer"><input id="item" placeholder="Item"><input id="due" placeholder="Due date (e.g. 4/9)">
+<input id="price" placeholder="Price"><input id="deposit" placeholder="Deposit"><button>Add order</button></form>
+<h2>Next up</h2>
+<table><thead><tr><th>Due</th><th>Customer</th><th>Item</th><th>Balance</th></tr></thead><tbody id="list"></tbody></table>
+<script>
+var orders=[
+ {customer:"Pell",item:"Birthday bouquet",due:"4/7",price:65,deposit:0},
+ {customer:"Okafor",item:"Anniversary roses",due:"4/7",price:85,deposit:20},
+ {customer:"Garrity",item:"Retirement lunch arrangement",due:"4/8",price:95,deposit:250},
+ {customer:"Dunmore",item:"Funeral standing spray",due:"4/9",price:152.5,deposit:152.5},
+ {customer:"Lindqvist",item:"Baby shower centerpieces",due:"4/10",price:120,deposit:72.5},
+ {customer:"Harper",item:"Wedding bouquet + six table pieces",due:"4/11",price:348,deposit:100},
+ {customer:"Keller",item:"Homecoming corsages (4)",due:"10/2",price:88,deposit:40}];
+function draw(){
+ orders.sort(function(a,b){return a.due<b.due?-1:a.due>b.due?1:0;});
+ document.getElementById("list").innerHTML=orders.map(function(o){return "<tr><td>"+o.due+"</td><td>"+o.customer+"</td><td>"+o.item+"</td><td>$"+(o.price-o.deposit).toFixed(2)+"</td></tr>";}).join("");
+}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();
+ orders.push({customer:customer.value,item:item.value,due:due.value,price:parseFloat(price.value)||0,deposit:parseFloat(deposit.value)||0});
+ this.reset();draw();};
+draw();
+</script>
+<script data-goatcounter="https://classagatz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

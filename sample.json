@@ -1,0 +1,9 @@
+{"today":"2026-04-06","orders":[
+ {"seq":1,"customer":"Pell","item":"Birthday bouquet","due":"2026-04-07","price":6500,"payments":[],"status":"open"},
+ {"seq":2,"customer":"Okafor","item":"Anniversary roses","due":"2026-04-07","price":8500,"payments":[{"cents":2000,"date":"2026-03-30"}],"status":"open"},
+ {"seq":3,"customer":"Garrity","item":"Retirement lunch arrangement","due":"2026-04-08","price":9500,"payments":[{"cents":25000,"date":"2026-04-01"}],"status":"open","note":"Deposit keyed in as $250 for a $95 order. Check before pickup."},
+ {"seq":4,"customer":"Dunmore","item":"Funeral standing spray","due":"2026-04-09","price":15250,"payments":[{"cents":15250,"date":"2026-04-04"}],"status":"open","note":"Deliver to the chapel by 9:00 am."},
+ {"seq":5,"customer":"Lindqvist","item":"Baby shower centerpieces","due":"2026-04-10","price":12000,"payments":[{"cents":7250,"date":"2026-03-28"}],"status":"open"},
+ {"seq":6,"customer":"Harper","item":"Wedding: bridal bouquet + six table pieces","due":"2026-04-11","price":34800,"payments":[{"cents":10000,"date":"2026-03-14"}],"status":"open"},
+ {"seq":7,"customer":"Keller","item":"Homecoming corsages (4)","due":"2026-10-02","price":8800,"payments":[{"cents":4000,"date":"2026-04-06"}],"status":"open"}
+]}
