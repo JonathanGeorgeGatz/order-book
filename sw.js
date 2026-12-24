@@ -1,5 +1,5 @@
 /* App Kit v1 service worker: the tool works offline after the first visit. Cache name changes on every release. */
-const CACHE = "order-book-54031fc7";
+const CACHE = "order-book-aa2b555b";
 const FILES = ["./", "index.html", "build.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
